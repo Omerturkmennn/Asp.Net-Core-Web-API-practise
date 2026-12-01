@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Repositories.Contracts;
 using Repositories.EFcore;
 using Services.Contracts;
@@ -49,6 +49,7 @@ namespace WebApplication3.Extensions
             services.AddScoped<ValidationFilterAttribute>();
             services.AddScoped<LogFilterAttributes>();
             services.AddScoped<ValidateMediatypeAttribute>();
+            services.AddScoped<InvalidateCacheAttribute>();
         }
 
         public static void ConfigureCors(this IServiceCollection services) 

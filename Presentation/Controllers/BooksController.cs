@@ -1,4 +1,4 @@
-using Entities1.DTO;
+﻿using Entities1.DTO;
 using Entities1.Exceptions1;
 using Entities1.Models;
 using Entities1.RequestFeatures;
@@ -21,8 +21,6 @@ namespace Presentation.Controllers
     [ServiceFilter(typeof(LogFilterAttributes))]
     [ApiController]
     [Route("api/books")]
-    //[ResponseCache(CacheProfileName = "5mins")]
-    [HttpCacheExpiration(CacheLocation = CacheLocation.Public, MaxAge = 80)]
     public class BooksController : ControllerBase
     {
         private readonly IServiceManager _manager;
@@ -34,6 +32,10 @@ namespace Presentation.Controllers
 
         [HttpHead]
         [HttpGet]
+        [ResponseCache(Duration =60)]
+        // Marvin, Cache-Control header'ını kendisi yazdığı için [ResponseCache] değeri ezilir.
+        // Aynı değeri (public, 60 sn) Marvin'e de veriyoruz ki ResponseCaching middleware'i bu cevabı saklayabilsin.
+        [HttpCacheExpiration(CacheLocation = CacheLocation.Public, MaxAge = 60)]
         [ServiceFilter(typeof(ValidateMediatypeAttribute))]
         [ProducesResponseType(typeof(object), StatusCodes.Status200OK, "application/json", "application/vnd.omerturkmen.hateoas+json")]
         public async Task<IActionResult> GetAllBooksAsync( [FromQuery] BookParameters bookParameters)
@@ -65,6 +67,7 @@ namespace Presentation.Controllers
         
         
         [ServiceFilter(typeof(ValidationFilterAttribute))]
+        [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpPost]
         public async Task<IActionResult> CreateOneBookAsync([FromBody] BookDtoForInsertion bookDto)
         {
@@ -77,6 +80,7 @@ namespace Presentation.Controllers
         
         
         [ServiceFilter(typeof(ValidationFilterAttribute))]
+        [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateOneBookAsync([FromRoute(Name = "id")] int id, [FromBody] BookDtoForUpdate bookDto)
         {
@@ -86,6 +90,7 @@ namespace Presentation.Controllers
             return Ok(bookDto);
         }
 
+        [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteOneBookAsync([FromRoute(Name = "id")] int id)
         {
