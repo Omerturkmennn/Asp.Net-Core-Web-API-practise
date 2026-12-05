@@ -13,6 +13,9 @@ using Marvin.Cache.Headers;
 using AspNetCoreRateLimit;
 using Microsoft.AspNetCore.Identity;
 using Entities1.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace WebApplication3.Extensions
 {
@@ -167,9 +170,46 @@ namespace WebApplication3.Extensions
             .AddEntityFrameworkStores<RepositoryContext>()
             .AddDefaultTokenProviders();
         }
+
+        public static void ConfigureJWT(this IServiceCollection services, IConfiguration configuration)
+        {
+            var jwtSettings = configuration.GetSection("JwtSettings");
+            var secretKey = jwtSettings["secretKey"];
+
+            services.AddAuthentication(opt =>
+            {
+                //DefaultAuthenticateScheme: Sunucuya bir istek geldiğinde kullanıcının kimliğini nasıl tespit edeceğini söyler.
+                //Bu ayar sayesinde sistem, gelen isteğin "Authorization: Bearer <token>" başlığına bakar.
+                opt.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+
+                //DefaultChallengeScheme: Token'ı olmayan veya geçersiz olan biri [Authorize] ile korunan bir endpoint'e
+                //erişmeye çalışırsa nasıl tepki verileceğini belirler. 401 Unauthorized döner.
+                opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+
+                //token doğrulama kuralları
+            }).AddJwtBearer(opt =>
+                opt.TokenValidationParameters=new TokenValidationParameters
+                {
+                    ValidateIssuer = true, //Bu token gerçekten bizim API'miz tarafından mı üretilmiş diye kkontrol
+                    ValidateAudience = true,//token gerçekten bizim izin verdiğimiz istemci/uygulama için mi üretilmiş?
+                    ValidateLifetime = true,
+
+                    //Token'ın Signature  kısmını bizim secretKey ile yeniden hesaplayıp karşılaştırır.
+                    //Biri Payload'daki rolünü "Admin" yapıp göndermeye çalışırsa imza tutmaz ve burada yakalanır.
+                    ValidateIssuerSigningKey = true,
+                   
+                    
+                    ValidIssuer = jwtSettings["validIssuer"],
+                    ValidAudience = jwtSettings["validAudience"],
+
+                    //Kriptografik algoritmalar string değil, byte dizisi ile çalışır;
+                    //Encoding.UTF8.GetBytes bu dönüşümü yapar.
+                    //SymmetricSecurityKey ise token'ı hem imzalarken hem de doğrularken aynı gizli anahtarın
+                    //(simetrik şifreleme) kullanıldığını belirtir.
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
+                }
+            );
+        }
     }
-
-
-
 
 }
