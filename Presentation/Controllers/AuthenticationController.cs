@@ -1,6 +1,7 @@
 ﻿using Entities1.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Presentation.ActionFilters;
+using Services;
 using Services.Contracts;
 using System;
 using System.Collections.Generic;
@@ -37,5 +38,20 @@ namespace Presentation.Controllers
             }
             return StatusCode(201);
         }
+
+        [HttpPost("login")]
+        [ServiceFilter(typeof(ValidationFilterAttribute))]
+        public async Task<IActionResult> Authenticate([FromBody]UserForAuthenticationDto user)
+        {
+            if (!await _serviceManager.AuthanticationService.ValdidateUser(user))
+                return Unauthorized(); //401
+
+            return Ok(new
+            {
+                Token = await _serviceManager.AuthanticationService.CreateToken() //token ver
+            });
+                  
+        }
+
     }
 }

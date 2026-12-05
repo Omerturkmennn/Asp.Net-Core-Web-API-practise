@@ -12,5 +12,9 @@ namespace Services.Contracts
     {
         //"IdentityResult" sonuç raporunu taşıyan hazır bir sınıftır
         Task<IdentityResult> RegisterUser(UserForRegistrationDto userForRegistrationDto);
+
+        Task<bool> ValdidateUser(UserForAuthenticationDto userForAuthenticationDto);
+
+        Task<string> CreateToken();
     }
 }
