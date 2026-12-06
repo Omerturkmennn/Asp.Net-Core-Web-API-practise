@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace Presentation.Controllers
 {
-    [Authorize]
+    
     [ApiVersion("1.0")]
     [ApiExplorerSettings(GroupName = "v1")]
     [ServiceFilter(typeof(LogFilterAttributes))]
@@ -32,6 +32,7 @@ namespace Presentation.Controllers
             _manager = manager;
         }
 
+        [Authorize]
         [HttpHead]
         [HttpGet]
         [ResponseCache(Duration =60)]
@@ -57,6 +58,7 @@ namespace Presentation.Controllers
                 : Ok(result.linkResponse.ShapedEntities);
         }
 
+        [Authorize]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetOneBookAsync([FromRoute(Name = "id")] int id)
         {
@@ -70,6 +72,7 @@ namespace Presentation.Controllers
         
         [ServiceFilter(typeof(ValidationFilterAttribute))]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
+        [Authorize(Roles ="admin, editor")]
         [HttpPost]
         public async Task<IActionResult> CreateOneBookAsync([FromBody] BookDtoForInsertion bookDto)
         {
@@ -79,8 +82,8 @@ namespace Presentation.Controllers
             return StatusCode(201, book);
         }
 
-        
-        
+
+        [Authorize(Roles ="admin,editor")]
         [ServiceFilter(typeof(ValidationFilterAttribute))]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpPut("{id:int}")]
@@ -92,6 +95,7 @@ namespace Presentation.Controllers
             return Ok(bookDto);
         }
 
+        [Authorize(Roles ="admin")]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteOneBookAsync([FromRoute(Name = "id")] int id)
@@ -105,6 +109,7 @@ namespace Presentation.Controllers
         }
 
         [HttpOptions]
+        [Authorize]
         public IActionResult GetBooksOptions()
         {
             Response.Headers.Add("Allow", "GET, PUT, POST, DELETE, HEAD, OPTIONS");
