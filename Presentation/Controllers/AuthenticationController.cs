@@ -46,11 +46,20 @@ namespace Presentation.Controllers
             if (!await _serviceManager.AuthanticationService.ValdidateUser(user))
                 return Unauthorized(); //401
 
-            return Ok(new
-            {
-                Token = await _serviceManager.AuthanticationService.CreateToken() //token ver
-            });
+            var tokenDto=_serviceManager.AuthanticationService.CreateToken(true);
+
+            return Ok(tokenDto);
                   
+        }
+
+        [HttpPost("refresh")]
+        [ServiceFilter(typeof(ValidationFilterAttribute))]
+       
+        public async Task<IActionResult> Refresh([FromBody] TokenDto tokenDto)
+        {
+            var tokenDtoForReturn = await _serviceManager.AuthanticationService.RefreshToken(tokenDto);
+
+            return Ok(tokenDtoForReturn);
         }
 
     }
