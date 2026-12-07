@@ -72,7 +72,7 @@ namespace Presentation.Controllers
         
         [ServiceFilter(typeof(ValidationFilterAttribute))]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
-        [Authorize(Roles ="admin, editor")]
+        [Authorize(Roles = "Admin, Editor")]
         [HttpPost]
         public async Task<IActionResult> CreateOneBookAsync([FromBody] BookDtoForInsertion bookDto)
         {
@@ -83,7 +83,7 @@ namespace Presentation.Controllers
         }
 
 
-        [Authorize(Roles ="admin,editor")]
+        [Authorize(Roles = "Admin, Editor")]
         [ServiceFilter(typeof(ValidationFilterAttribute))]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpPut("{id:int}")]
@@ -95,7 +95,7 @@ namespace Presentation.Controllers
             return Ok(bookDto);
         }
 
-        [Authorize(Roles ="admin")]
+        [Authorize(Roles = "Admin")]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteOneBookAsync([FromRoute(Name = "id")] int id)

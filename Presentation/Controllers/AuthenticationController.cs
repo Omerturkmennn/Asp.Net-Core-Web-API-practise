@@ -1,4 +1,4 @@
-﻿using Entities1.DTO;
+using Entities1.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Presentation.ActionFilters;
 using Services;
@@ -46,7 +46,7 @@ namespace Presentation.Controllers
             if (!await _serviceManager.AuthanticationService.ValdidateUser(user))
                 return Unauthorized(); //401
 
-            var tokenDto=_serviceManager.AuthanticationService.CreateToken(true);
+            var tokenDto = await _serviceManager.AuthanticationService.CreateToken(true);
 
             return Ok(tokenDto);
                   
