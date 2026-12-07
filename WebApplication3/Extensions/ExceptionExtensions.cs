@@ -26,7 +26,9 @@ namespace WebApplication3.Extensions
                     {
                         context.Response.StatusCode = contextFeature.Error switch
                         {
-                            NotFoundException => StatusCodes.Status404NotFound,
+                            NotFoundException =>  StatusCodes.Status404NotFound,
+                            // RefreshTokenBadRequestException, PriceOutOfRangeBadRequest gibi tüm BadRequest türevleri 400 döner.
+                            BadRequest => StatusCodes.Status400BadRequest,
                            _  => StatusCodes.Status500InternalServerError
                         };
 

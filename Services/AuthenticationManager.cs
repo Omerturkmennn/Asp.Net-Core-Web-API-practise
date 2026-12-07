@@ -1,5 +1,6 @@
 using AutoMapper;
 using Entities1.DTO;
+using Entities1.Exceptions1;
 using Entities1.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -203,7 +204,11 @@ namespace Services
             {
                 ValidateIssuer = true, //Bu token gerçekten bizim API'miz tarafından mı üretilmiş diye kkontrol
                 ValidateAudience = true,//token gerçekten bizim izin verdiğimiz istemci/uygulama için mi üretilmiş?
-                ValidateLifetime = true,
+
+                // false OLMALI: Bu metodun amacı süresi DOLMUŞ access token'dan kullanıcıyı okumak.
+                // true olursa süresi dolmuş token'da SecurityTokenExpiredException fırlar ve refresh hiç çalışmaz.
+                // (İmza, issuer ve audience yine kontrol edildiği için sahte token kabul edilmez.)
+                ValidateLifetime = false,
 
                 //Token'ın Signature  kısmını bizim secretKey ile yeniden hesaplayıp karşılaştırır.
                 //Biri Payload'daki rolünü "Admin" yapıp göndermeye çalışırsa imza tutmaz ve burada yakalanır.
@@ -220,20 +225,59 @@ namespace Services
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
             };
 
+            // Token boş, bozuk, imzası sahte ya da issuer/audience yanlışsa ValidateToken hata fırlatır.
+            // Bu hataları 500 yerine 400 (RefreshTokenBadRequestException) olarak döndürüyoruz.
+            if (string.IsNullOrWhiteSpace(token))
+                throw new RefreshTokenBadRequestException();
+
             var tokenHandler = new JwtSecurityTokenHandler();
             SecurityToken securityToken;
+            ClaimsPrincipal principal;
 
-            var principal=tokenHandler.ValidateToken(token, tokenValidationParameters,out securityToken);
+            try
+            {
+                principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out securityToken);
+            }
+            catch (Exception ex) when (ex is SecurityTokenException || ex is ArgumentException)
+            {
+                throw new RefreshTokenBadRequestException();
+            }
 
             var jwtSecurityToken=securityToken as JwtSecurityToken;
             if (jwtSecurityToken == null || !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256,
                 StringComparison.InvariantCultureIgnoreCase))
             {
-                throw new SecurityTokenException("Invalid Token");
+                throw new RefreshTokenBadRequestException();
             }
 
             return principal; //Token dan çıkarılan kullanıcı kimliğini döndürür
         }
 
+
+        //Bu metot, süresi dolmuş bir Access Token'ı kullanarak kullanıcıya şifre sordurmadan
+        //yeni bir token çifti üreten ana yenileme akışıdır.
+        public async Task<TokenDto> RefreshToken(TokenDto tokenDto) //tokenDto hem acces hem refresh içeriyo unutma
+
+        {
+
+            var principal = GetPrincipalFromExpiredToken(tokenDto.AccesToken);//Eski Access Token'dan kimliği çıkarır
+
+            var user = await _userManager.FindByNameAsync(principal.Identity.Name);//Kullanıcıyı veritabanından bulur
+
+
+
+            if (user == null || user.RefreshToken != tokenDto.RefreshToken ||
+
+            user.RefreshTokenExpireTime <= DateTime.Now)
+
+                throw new RefreshTokenBadRequestException();
+
+
+
+            _user = user;
+
+            return await CreateToken(populateExp: false); //Yeni token çiftini üretip döner
+
+        }
     }
 }

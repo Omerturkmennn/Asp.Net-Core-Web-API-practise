@@ -16,5 +16,7 @@ namespace Services.Contracts
         Task<bool> ValdidateUser(UserForAuthenticationDto userForAuthenticationDto);
 
         Task<TokenDto> CreateToken(bool populateExp);
+
+        Task<TokenDto> RefreshToken(TokenDto tokenDto);
     }
 }
