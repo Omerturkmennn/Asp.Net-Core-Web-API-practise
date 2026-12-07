@@ -110,6 +110,12 @@ namespace WebApplication3.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<string>("RefreshToken")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RefreshTokenExpireTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -162,19 +168,19 @@ namespace WebApplication3.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "fe3e3d30-625f-499e-8cff-8208af1dfc10",
+                            Id = "a70f9490-b44d-4878-9b66-670ed8239749",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "a3d721b3-20ee-4ccd-9672-2f5b8225fb58",
+                            Id = "d5fec193-5e83-4cc7-a4b9-b02697e36905",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
-                            Id = "d790e5dc-c547-4e89-abde-973b4c1aca51",
+                            Id = "7c5ea2ce-0342-4507-a6c0-3ae76029e61a",
                             Name = "Editor",
                             NormalizedName = "EDITOR"
                         });

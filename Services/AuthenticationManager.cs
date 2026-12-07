@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -34,7 +35,8 @@ namespace Services
             _config = config;
         }
 
-        public async Task<string> CreateToken()
+        //Token Çiftini Üretip Kaydetme
+        public async Task<TokenDto> CreateToken(bool populateExp) 
         {
             //Signature kısmını oluşturmak için gereken "gizli anahtar + şifreleme algoritması" paketini hazırlar
             var signingCredentials = GetSigningCredentials();
@@ -47,8 +49,23 @@ namespace Services
             var tokenOptions = GenerateTokenOptions(signingCredentials,claims);
 
 
+            //
+            var refreshToken = GenerateRefreshToken(); 
+            _user.RefreshToken = refreshToken;
+
+            if (populateExp)
+                _user.RefreshTokenExpireTime = DateTime.Now.AddDays(7);
+
+            await _userManager.UpdateAsync(_user);
+
             // Hazırlanan JWT taslağını imzalayıp istemciye gönderilecek nihai string (eyJhbG...) formatına dönüştürür
-            return new JwtSecurityTokenHandler().WriteToken(tokenOptions);
+            var accesToken= new JwtSecurityTokenHandler().WriteToken(tokenOptions);
+
+            return new TokenDto()
+            {
+                AccesToken = accesToken,
+                RefreshToken = refreshToken,
+            };
         }
 
       
@@ -157,6 +174,65 @@ namespace Services
                 signingCredentials: signingCredentials);
           
             return tokenOptions;
+        }
+
+        
+        private string GenerateRefreshToken() //Güvenli Rastgele Anahtar Üretimi
+        {
+            var randomNumber=new byte[32]; //32byte uzunluğunda boş bir byte dizisi açar
+
+            //using bloğu ise iş bitince nesneyi bellekten temizler
+            using (var rng =  RandomNumberGenerator.Create()) //Kriptografik olarak güvenli rastgele sayı üreteci oluşturur
+            {
+                rng.GetBytes(randomNumber);
+               
+                return Convert.ToBase64String(randomNumber);    
+            }
+        }
+
+       
+        //Süresi Dolmuş Acces Token'dan Kimlik Okuma
+        private ClaimsPrincipal  GetPrincipalFromExpiredToken(string token)
+        {
+            var jwtSettings = _config.GetSection("JwtSettings");
+            var secretKey = jwtSettings["secretKey"];
+
+
+            ///: Gelen eski tokenın sahte olmadığını doğrulamak için kurallar
+            var tokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true, //Bu token gerçekten bizim API'miz tarafından mı üretilmiş diye kkontrol
+                ValidateAudience = true,//token gerçekten bizim izin verdiğimiz istemci/uygulama için mi üretilmiş?
+                ValidateLifetime = true,
+
+                //Token'ın Signature  kısmını bizim secretKey ile yeniden hesaplayıp karşılaştırır.
+                //Biri Payload'daki rolünü "Admin" yapıp göndermeye çalışırsa imza tutmaz ve burada yakalanır.
+                ValidateIssuerSigningKey = true,
+
+
+                ValidIssuer = jwtSettings["validIssuer"],
+                ValidAudience = jwtSettings["validAudience"],
+
+                //Kriptografik algoritmalar string değil, byte dizisi ile çalışır;
+                //Encoding.UTF8.GetBytes bu dönüşümü yapar.
+                //SymmetricSecurityKey ise token'ı hem imzalarken hem de doğrularken aynı gizli anahtarın
+                //(simetrik şifreleme) kullanıldığını belirtir.
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            SecurityToken securityToken;
+
+            var principal=tokenHandler.ValidateToken(token, tokenValidationParameters,out securityToken);
+
+            var jwtSecurityToken=securityToken as JwtSecurityToken;
+            if (jwtSecurityToken == null || !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256,
+                StringComparison.InvariantCultureIgnoreCase))
+            {
+                throw new SecurityTokenException("Invalid Token");
+            }
+
+            return principal; //Token dan çıkarılan kullanıcı kimliğini döndürür
         }
 
     }
