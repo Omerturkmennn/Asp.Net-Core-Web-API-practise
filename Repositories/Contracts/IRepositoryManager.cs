@@ -10,6 +10,8 @@ namespace Repositories.Contracts
     {
         IBookRepository  Book {  get; }
 
+        ICategoryRepository Category { get; }
+
         Task SaveAsync();
     }
 }

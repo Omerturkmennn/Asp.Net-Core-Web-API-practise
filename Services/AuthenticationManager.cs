@@ -72,8 +72,8 @@ namespace Services
       
         public async Task<IdentityResult> RegisterUser(UserForRegistrationDto userForRegistrationDto)
         {
-            // Rol gönderilmediyse varsayılan olarak "User" rolü verilir.
-            // (Önceden Roles null gelince AddToRolesAsync patlıyordu -> 500)
+            // Rol gönderilmediyse varsayılan olarak "User" rolü verilir
+            
             var roles = userForRegistrationDto.Roles?
                 .Where(r => !string.IsNullOrWhiteSpace(r))
                 .ToList() ?? new List<string>();
@@ -81,10 +81,9 @@ namespace Services
             if (!roles.Any())
                 roles.Add("User");
 
-            // Roller kullanıcı oluşturulmadan ÖNCE kontrol edilir.
-            // Önceden kullanıcı veritabanına kaydedildikten sonra rol hatası oluşuyordu;
-            // bu yüzden istek 500 dönüyor ama kullanıcı yarım şekilde kayıtlı kalıyordu
-            // ve tekrar denendiğinde "Username is already taken" hatası alınıyordu.
+            
+            
+          
             foreach (var role in roles)
             {
                 if (!await _roleManager.RoleExistsAsync(role))
@@ -199,13 +198,13 @@ namespace Services
             var secretKey = jwtSettings["secretKey"];
 
 
-            ///: Gelen eski tokenın sahte olmadığını doğrulamak için kurallar
+            // Gelen eski tokenın sahte olmadığını doğrulamak için kurallar
             var tokenValidationParameters = new TokenValidationParameters
             {
                 ValidateIssuer = true, //Bu token gerçekten bizim API'miz tarafından mı üretilmiş diye kkontrol
                 ValidateAudience = true,//token gerçekten bizim izin verdiğimiz istemci/uygulama için mi üretilmiş?
 
-                // false OLMALI: Bu metodun amacı süresi DOLMUŞ access token'dan kullanıcıyı okumak.
+               
                 // true olursa süresi dolmuş token'da SecurityTokenExpiredException fırlar ve refresh hiç çalışmaz.
                 // (İmza, issuer ve audience yine kontrol edildiği için sahte token kabul edilmez.)
                 ValidateLifetime = false,
@@ -226,7 +225,7 @@ namespace Services
             };
 
             // Token boş, bozuk, imzası sahte ya da issuer/audience yanlışsa ValidateToken hata fırlatır.
-            // Bu hataları 500 yerine 400 (RefreshTokenBadRequestException) olarak döndürüyoruz.
+            
             if (string.IsNullOrWhiteSpace(token))
                 throw new RefreshTokenBadRequestException();
 
