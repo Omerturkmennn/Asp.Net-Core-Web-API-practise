@@ -62,6 +62,40 @@ namespace WebApplication3.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Entities1.Models.Category", b =>
+                {
+                    b.Property<int>("CategoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryId"));
+
+                    b.Property<string>("CategoryName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CategoryId");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            CategoryId = 1,
+                            CategoryName = "Computer Science"
+                        },
+                        new
+                        {
+                            CategoryId = 2,
+                            CategoryName = "Computer Networks"
+                        },
+                        new
+                        {
+                            CategoryId = 3,
+                            CategoryName = "Cyber Security"
+                        });
+                });
+
             modelBuilder.Entity("Entities1.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -168,19 +202,19 @@ namespace WebApplication3.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "a70f9490-b44d-4878-9b66-670ed8239749",
+                            Id = "3850ea5f-597c-4f2c-af04-5b02dc703817",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "d5fec193-5e83-4cc7-a4b9-b02697e36905",
+                            Id = "37ab74c7-70d5-49e2-99bf-edc56e5350c2",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
-                            Id = "7c5ea2ce-0342-4507-a6c0-3ae76029e61a",
+                            Id = "f9894051-2c86-4d06-9499-70541a7f201f",
                             Name = "Editor",
                             NormalizedName = "EDITOR"
                         });
