@@ -19,5 +19,6 @@ namespace Services.Contracts
         Task UpdateOneBookAsync(int id,BookDtoForUpdate bookDto,bool trackChanges);
         Task DeleteOneBookAsync(int id,bool trackChanges);
         Task<List<Book>> GetAllBooksAsync(bool trackChanges);
+        Task<IEnumerable<BookDtoWithDetails>> GetAllBooksWithDetails(bool  trackChanges);
     }
 }

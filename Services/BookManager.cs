@@ -67,6 +67,12 @@ namespace Services
              return books;
         }
 
+        public async Task<IEnumerable<BookDtoWithDetails>> GetAllBooksWithDetails(bool trackChanges)
+        {
+            var books = await _manager.Book.GetAllBooksWithDetails(trackChanges);
+            return _mapper.Map<IEnumerable<BookDtoWithDetails>>(books);
+        }
+
         public async Task<BookDto> GetOneBookByIdAsync(int id, bool trackChanges)
         {
             var book = await _manager.Book.GetOneBookByIdAsync(id, trackChanges)

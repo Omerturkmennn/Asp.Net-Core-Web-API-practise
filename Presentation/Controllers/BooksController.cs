@@ -68,7 +68,14 @@ namespace Presentation.Controllers
             return Ok(book);
         }
 
-        
+
+        [HttpGet("details")]
+        public async Task<IActionResult> GetAllBooksWithDetails()
+        {
+            return Ok(await _manager.BookService.GetAllBooksWithDetails(false));
+        }
+
+
         
         [ServiceFilter(typeof(ValidationFilterAttribute))]
         [ServiceFilter(typeof(InvalidateCacheAttribute))]
