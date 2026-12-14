@@ -10,6 +10,8 @@ namespace WebApplication3.Utilities.AutoMapper
         {
             CreateMap<BookDtoForUpdate, Book>();
             CreateMap<Book, BookDto>();
+            CreateMap<Book, BookDtoWithDetails>()
+                .ForMember(d => d.CategoryName, opt => opt.MapFrom(s => s.Category.CategoryName));
             CreateMap<BookDtoForInsertion, Book>();
             CreateMap<UserForRegistrationDto, User>();
         }

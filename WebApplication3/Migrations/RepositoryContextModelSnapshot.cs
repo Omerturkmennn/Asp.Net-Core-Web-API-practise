@@ -30,6 +30,9 @@ namespace WebApplication3.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Price")
                         .HasColumnType("int");
 
@@ -39,24 +42,29 @@ namespace WebApplication3.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.ToTable("Books");
 
                     b.HasData(
                         new
                         {
                             Id = 1,
+                            CategoryId = 1,
                             Price = 70,
                             Title = "Beyaz Diş"
                         },
                         new
                         {
                             Id = 2,
+                            CategoryId = 2,
                             Price = 270,
                             Title = "kara Diş"
                         },
                         new
                         {
                             Id = 3,
+                            CategoryId = 3,
                             Price = 170,
                             Title = "kırmızı Diş"
                         });
@@ -202,19 +210,19 @@ namespace WebApplication3.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "3850ea5f-597c-4f2c-af04-5b02dc703817",
+                            Id = "3fb08fc6-1803-44df-aa17-9453f4d2288a",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
                         },
                         new
                         {
-                            Id = "37ab74c7-70d5-49e2-99bf-edc56e5350c2",
+                            Id = "80a6e059-68aa-4d7a-aaeb-d4f605a06810",
                             Name = "User",
                             NormalizedName = "USER"
                         },
                         new
                         {
-                            Id = "f9894051-2c86-4d06-9499-70541a7f201f",
+                            Id = "c95e53ce-640f-45e5-9352-0143c5bb2eee",
                             Name = "Editor",
                             NormalizedName = "EDITOR"
                         });
@@ -326,6 +334,17 @@ namespace WebApplication3.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Entities1.Models.Book", b =>
+                {
+                    b.HasOne("Entities1.Models.Category", "Category")
+                        .WithMany("Books")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -375,6 +394,11 @@ namespace WebApplication3.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Entities1.Models.Category", b =>
+                {
+                    b.Navigation("Books");
                 });
 #pragma warning restore 612, 618
         }

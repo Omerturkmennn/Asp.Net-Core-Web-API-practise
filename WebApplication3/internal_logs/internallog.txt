@@ -287,3 +287,28 @@
 2026-12-13 20:47:24.6001 Info Configuration initialized: TargetNames=logfile, ConfigItems=12, AutoReload=true, FilePath=C:\Users\PC\source\repos\WebApplication3\WebApplication3\nlog.config
 2026-12-13 20:52:04.9557 Info AppDomain Shutting down. LogFactory closing...
 2026-12-13 20:52:04.9685 Info LogFactory has been disposed.
+2026-12-14 20:55:20.4705 Info Registered target NLog.Targets.FileTarget(Name=logfile)
+2026-12-14 20:55:20.4799 Info NLog, Version=6.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c. File version: 6.2.2.5975. Product version: 6.2.2+d9ebf823ee8ba54977c336709928a96ea58c6259. GlobalAssemblyCache: False
+2026-12-14 20:55:20.4919 Info Configuration initialized: TargetNames=logfile, ConfigItems=12, AutoReload=true, FilePath=C:\Users\PC\source\repos\WebApplication3\WebApplication3\nlog.config
+2026-12-14 20:55:21.5988 Info AppDomain Shutting down. LogFactory closing...
+2026-12-14 20:55:21.5988 Info LogFactory has been disposed.
+2026-12-14 20:55:34.2016 Info Registered target NLog.Targets.FileTarget(Name=logfile)
+2026-12-14 20:55:34.2122 Info NLog, Version=6.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c. File version: 6.2.2.5975. Product version: 6.2.2+d9ebf823ee8ba54977c336709928a96ea58c6259. GlobalAssemblyCache: False
+2026-12-14 20:55:34.2261 Info Configuration initialized: TargetNames=logfile, ConfigItems=12, AutoReload=true, FilePath=C:\Users\PC\source\repos\WebApplication3\WebApplication3\nlog.config
+2026-12-14 20:55:35.8818 Info AppDomain Shutting down. LogFactory closing...
+2026-12-14 20:55:35.8818 Info LogFactory has been disposed.
+2026-12-14 20:59:42.6765 Info Registered target NLog.Targets.FileTarget(Name=logfile)
+2026-12-14 20:59:42.6765 Info NLog, Version=6.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c. File version: 6.2.2.5975. Product version: 6.2.2+d9ebf823ee8ba54977c336709928a96ea58c6259. GlobalAssemblyCache: False
+2026-12-14 20:59:42.6979 Info Configuration initialized: TargetNames=logfile, ConfigItems=12, AutoReload=true, FilePath=C:\Users\PC\source\repos\WebApplication3\WebApplication3\nlog.config
+2026-12-14 20:59:43.5393 Info AppDomain Shutting down. LogFactory closing...
+2026-12-14 20:59:43.5393 Info LogFactory has been disposed.
+2026-12-14 21:19:00.8084 Info Registered target NLog.Targets.FileTarget(Name=logfile)
+2026-12-14 21:19:00.8253 Info NLog, Version=6.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c. File version: 6.2.2.5975. Product version: 6.2.2+d9ebf823ee8ba54977c336709928a96ea58c6259. GlobalAssemblyCache: False
+2026-12-14 21:19:00.8439 Info Configuration initialized: TargetNames=logfile, ConfigItems=12, AutoReload=true, FilePath=C:\Users\PC\source\repos\WebApplication3\WebApplication3\nlog.config
+2026-12-14 21:19:40.1560 Info AppDomain Shutting down. LogFactory closing...
+2026-12-14 21:19:40.1709 Info LogFactory has been disposed.
+2026-12-14 21:23:11.5310 Info Registered target NLog.Targets.FileTarget(Name=logfile)
+2026-12-14 21:23:11.5442 Info NLog, Version=6.0.0.0, Culture=neutral, PublicKeyToken=5120e14c03d0593c. File version: 6.2.2.5975. Product version: 6.2.2+d9ebf823ee8ba54977c336709928a96ea58c6259. GlobalAssemblyCache: False
+2026-12-14 21:23:11.5589 Info Configuration initialized: TargetNames=logfile, ConfigItems=12, AutoReload=true, FilePath=C:\Users\PC\source\repos\WebApplication3\WebApplication3\nlog.config
+2026-12-14 22:01:45.2853 Info AppDomain Shutting down. LogFactory closing...
+2026-12-14 22:01:45.3012 Info LogFactory has been disposed.
